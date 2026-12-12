@@ -15,8 +15,8 @@ import {
 import { WebView } from 'react-native-webview';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
-import * as FileSystem from 'expo-file-system';
-import { Video, ResizeMode } from 'expo-av';
+import * as FileSystem from 'expo-file-system/legacy';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import {
   FilmFilterPreset,
   FILM_PRESETS,
@@ -27,6 +27,12 @@ import {
   createFilterProcessorHTML,
   buildFilterParams,
 } from './src/filters/FilmFilterEngine';
+
+// expo-video 本地视频播放视图（替代原 expo-av Video）
+function LocalVideoView({ uri, style }: { uri: string; style: any }) {
+  const player = useVideoPlayer(uri);
+  return <VideoView player={player} style={style} contentFit="contain" nativeControls />;
+}
 
 const { width: WINDOW_WIDTH, height: WINDOW_HEIGHT } = Dimensions.get('window');
 
@@ -398,13 +404,7 @@ export default function App() {
       <View style={s.previewWrap}>
         <StatusBar hidden />
         {isVideo ? (
-          <Video
-            source={{ uri: galleryPreviewUri }}
-            style={s.previewImg}
-            resizeMode={ResizeMode.CONTAIN}
-            useNativeControls
-            isLooping={false}
-          />
+          <LocalVideoView uri={galleryPreviewUri} style={s.previewImg} />
         ) : (
           <Image source={{ uri: galleryPreviewUri }} style={s.previewImg} resizeMode="contain" />
         )}
@@ -423,13 +423,7 @@ export default function App() {
     return (
       <View style={s.previewWrap}>
         <StatusBar hidden />
-        <Video
-          source={{ uri: recordedVideo }}
-          style={s.previewImg}
-          resizeMode={ResizeMode.CONTAIN}
-          useNativeControls
-          isLooping={false}
-        />
+        <LocalVideoView uri={recordedVideo} style={s.previewImg} />
         {/* 叠加滤镜色调层模拟滤镜效果 */}
         <View
           style={{
@@ -471,7 +465,7 @@ export default function App() {
   if (showGallery) {
     return (
       <View style={s.galleryWrap}>
-        <StatusBar barStyle="light-content" backgroundColor="#000" />
+        <StatusBar barStyle="light-content" />
         
         {/* 顶部栏 */}
         <View style={s.galleryTopBar}>

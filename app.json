@@ -58,7 +58,8 @@
           "savePhotosPermission": "需要访问相册以保存拍摄的照片",
           "isAccessMediaLocationEnabled": true
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
